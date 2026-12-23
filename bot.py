@@ -27,7 +27,7 @@ MAX_EXPOSURE = 0.45          # fraction of equity when momentum is strong
 WEAK_EXPOSURE = 0.18         # fraction when momentum is barely positive
 PROBE_EXPOSURE = 0.02        # tiny round-trips so the fills gate is met
 EQUITY_STOP = -0.015         # flatten and halt at -1.5% equity
-MIN_FILLS_TARGET = 14        # gate is 10; aim above it
+MIN_FILLS_TARGET = 18        # gate is 10; aim above it
 
 
 def momentum(closes):
