@@ -120,11 +120,11 @@ class Client:
     def positions(self):
         return self.call("GET", "/v1/positions")
 
-    def place(self, symbol, side, qty, limit_price, tag):
+    def place(self, symbol, side, usd, tag):
+        # Market notional: limit prices hit venue price-increment rules.
         return self.call("POST", "/v1/orders", {
             "symbol": symbol, "asset_class": "crypto", "side": side,
-            "type": "limit", "qty": f"{qty:.8f}",
-            "limit_price": f"{limit_price:.2f}",
+            "type": "market", "notional": f"{usd:.2f}",
             "time_in_force": "gtc", "client_order_id": tag})
 
 
@@ -233,16 +233,14 @@ def main(argv=None):
               f"dd={drawdown:+.4f} fills={state['fills']} plan={plan}",
               flush=True)
         for symbol, side, usd in plan:
-            qty = usd / prices[symbol]
-            # Marketable limit: cross the touch slightly so paper fills land.
-            limit = prices[symbol] * (1.002 if side == "buy" else 0.998)
             state["n"] += 1
             tag = f"mf1.{args.commit8}.{state['n']}"
             if args.dry_run:
                 print(f"dry-run {tag} {side} {symbol} ${usd:.2f}", flush=True)
                 state["fills"] += 1
             else:
-                result = client.place(symbol, side, qty, limit, tag)
+                json.dump(state, open(args.state, "w"))  # no tag reuse
+                result = client.place(symbol, side, usd, tag)
                 order = result.get("order", result)
                 if float(order.get("filled_qty") or 0) > 0:
                     state["fills"] += 1
