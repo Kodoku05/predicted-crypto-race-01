@@ -212,7 +212,8 @@ def main(argv=None):
             account = client.account()
             equity = find_number(account, ("equity", "balance", "cash")) or 0.0
             raw = client.positions()
-            rows = raw.get("positions", raw) if isinstance(raw, dict) else raw
+            rows = (raw.get("items") or raw.get("positions") or []
+                    ) if isinstance(raw, dict) else raw
             positions = {}
             for row in rows if isinstance(rows, list) else []:
                 sym = row.get("symbol", "")
@@ -242,7 +243,8 @@ def main(argv=None):
                 json.dump(state, open(args.state, "w"))  # no tag reuse
                 result = client.place(symbol, side, usd, tag)
                 order = result.get("order", result)
-                if float(order.get("filled_qty") or 0) > 0:
+                if (float(order.get("filled_qty") or 0) > 0
+                        or order.get("status") in ("accepted", "filled")):
                     state["fills"] += 1
                 print(f"{tag} {side} {symbol} ${usd:.2f} -> "
                       f"{order.get('status', '?')}", flush=True)
