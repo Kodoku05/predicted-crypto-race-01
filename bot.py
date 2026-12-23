@@ -94,13 +94,25 @@ class Client:
         self.key = api_key
 
     def call(self, method, path, body=None):
-        req = urllib.request.Request(
-            API + path, method=method,
-            data=json.dumps(body).encode() if body is not None else None,
-            headers={"Authorization": "Bearer " + self.key,
-                     "Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            return json.loads(resp.read().decode() or "{}")
+        last = None
+        for attempt in range(5):
+            req = urllib.request.Request(
+                API + path, method=method,
+                data=json.dumps(body).encode() if body is not None else None,
+                headers={"Authorization": "Bearer " + self.key,
+                         "Content-Type": "application/json",
+                         "User-Agent": "northstar-momentum/1.0"})
+            try:
+                with urllib.request.urlopen(req, timeout=30) as resp:
+                    return json.loads(resp.read().decode() or "{}")
+            except urllib.error.HTTPError as e:
+                detail = e.read().decode(errors="replace")[:300]
+                raise RuntimeError(f"HTTP {e.code} {path}: {detail}") from None
+            except Exception as e:  # venue drops connections; retry
+                last = e
+                print(f"http retry {attempt + 1}/5 {path}: {e}", flush=True)
+                time.sleep(2 + attempt * 2)
+        raise RuntimeError(f"http failed {path}: {last}")
 
     def account(self):
         return self.call("GET", "/v1/account")
