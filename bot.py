@@ -19,7 +19,7 @@ import time
 import urllib.request
 from datetime import datetime, timezone
 
-API = os.environ.get("CT_API_URL", "https://api.predicted.gg").rstrip("/")
+API = os.environ.get("CT_API_URL", "https://predicted.gg").rstrip("/")
 RACE_END = datetime(2026, 12, 23, 12, 0, tzinfo=timezone.utc)
 SYMBOLS = ("BTC-USD", "ETH-USD", "SOL-USD")
 WEIGHTS = {"BTC-USD": 0.50, "ETH-USD": 0.30, "SOL-USD": 0.20}

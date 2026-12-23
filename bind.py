@@ -14,7 +14,7 @@ import os
 import urllib.request
 
 SLUG = "predicted-crypto-race-01"
-API = os.environ.get("CT_API_URL", "https://api.predicted.gg").rstrip("/")
+API = os.environ.get("CT_API_URL", "https://predicted.gg").rstrip("/")
 
 
 def bind_nonce(account_id, agent_id):
